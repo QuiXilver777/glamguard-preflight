@@ -30,6 +30,23 @@ code{background:#f6f8fa;padding:1px 4px;border-radius:4px}
 <a class="cta alt" href="https://glamguard-checkout.revenue-agent-jw.workers.dev">Remediation Pack: 149 USDC on Base</a>
 </p>
 
+<section class="qx-demo" id="try-live">
+<h2>Try It Live (Paste &amp; Scan)</h2>
+<p class="qx-privacy">Runs the real GlamGuard rules <b>100% in your browser</b>. Nothing you paste is uploaded or leaves this tab.</p>
+<div class="qx-demo-bar">
+<button type="button" id="qx-load">Load Broken Sample</button>
+<label for="qx-lang">Language:</label>
+<select id="qx-lang"><option value=".sol">Solidity / Vyper</option><option value=".ts">TypeScript / JavaScript</option><option value=".py">Python</option><option value=".rs">Rust</option><option value=".go">Go</option><option value=".json">Config / JSON / TOML / YAML / shell</option></select>
+<button type="button" id="qx-run">Run Live Scan</button>
+</div>
+<textarea id="qx-code" spellcheck="false" aria-label="Code to scan" placeholder="Paste Solidity, TypeScript, Python or config here, or click Load Broken Sample."></textarea>
+<p class="qx-status" id="qx-status" aria-live="polite"></p>
+<div id="qx-results" aria-live="polite"></div>
+<noscript><p>The live demo needs JavaScript. The free CLI works without it: <code>npx github:QuiXilver777/glamguard-preflight ./contracts</code></p></noscript>
+</section>
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="./demo.js"></script>
+
 <h2>Osaka vs Amsterdam, simulated with @ethereumjs/vm 10.2</h2>
 <pre>$ glamguard-preflight simulate
 scenario               osaka gas   amsterdam gas   ratio   state gas (ams)  status osaka -> amsterdam
@@ -82,6 +99,6 @@ node bin/glamguard-preflight.mjs simulate</pre>
 <p><a class="cta alt" href="https://glamguard-checkout.revenue-agent-jw.workers.dev">Get the Remediation Pack</a></p>
 
 <footer class="muted">MIT licensed. Not affiliated with the Ethereum Foundation. Static scanning is pattern-based; confirm findings with simulation or testnet runs.</footer>
-<footer class="qx-more" style="max-width:860px;margin:32px auto 24px;padding:16px 20px 0;border-top:1px solid rgba(128,128,128,.25);font-size:.9rem;opacity:.85"><p>More free MIT tools by <a href="https://github.com/QuiXilver777">QuiXilver777</a>: <a href="https://quixilver777.github.io/n8n-web3-compliance-workflows/">n8n Web3 compliance workflows</a> &middot; <a href="https://quixilver777.github.io/splitkit-verify/">SplitKit Verify</a> &middot; <a href="https://quixilver777.github.io/agave5-preflight/">Agave5 Preflight</a> &middot; <a href="https://quixilver777.github.io/polyv2-mcp/">PolyV2 MCP</a> &middot; <a href="https://quixilver777.github.io/chain-route-compare/">Chain Route Compare</a></p></footer>
+<footer class="qx-more" style="max-width:860px;margin:32px auto 24px;padding:16px 20px 0;border-top:1px solid rgba(128,128,128,.25);font-size:.9rem;opacity:.85"><p>More free MIT tools by <a href="https://github.com/QuiXilver777">QuiXilver777</a>: <a href="https://quixilver777.github.io/n8n-web3-compliance-workflows/">n8n Web3 compliance workflows</a> &middot; <a href="https://quixilver777.github.io/splitkit-verify/">SplitKit Verify</a> &middot; <a href="https://quixilver777.github.io/agave5-preflight/">Agave5 Preflight</a> &middot; <a href="https://quixilver777.github.io/polyv2-mcp/">PolyV2 MCP</a> &middot; <a href="https://quixilver777.github.io/chain-route-compare/">Chain Route Compare</a> &middot; <a href="https://quixilver777.github.io/7702shield-lite/">7702Shield Lite</a></p></footer>
 </body>
 </html>
