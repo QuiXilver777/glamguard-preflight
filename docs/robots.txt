@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://quixilver777.github.io/glamguard-preflight/sitemap.xml

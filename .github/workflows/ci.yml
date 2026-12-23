@@ -1,0 +1,41 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: node bin/glamguard-preflight.mjs simulate all --json
+  action-on-clean-repo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          path: test/fixtures/clean
+          simulate: "true"
+  action-detects-fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: scan
+        continue-on-error: true
+        uses: ./
+        with:
+          path: test/fixtures
+      - name: The action must fail on breaking fixtures
+        run: |
+          echo "outcome=${{ steps.scan.outcome }} errors=${{ steps.scan.outputs.errors }}"
+          test "${{ steps.scan.outcome }}" = "failure"
+          test "${{ steps.scan.outputs.errors }}" -gt 0
+          test -s glamguard-preflight.sarif

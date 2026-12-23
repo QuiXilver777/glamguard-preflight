@@ -1,0 +1,46 @@
+{
+  "name": "glamguard-preflight",
+  "version": "1.0.0",
+  "description": "Glamsterdam (EIP-8037/8038/2780/7976) gas-repricing preflight: static scanner for contracts and off-chain code plus an Osaka-vs-Amsterdam gas simulator built on @ethereumjs/vm.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "glamguard-preflight": "bin/glamguard-preflight.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/glamguard.test.mjs"
+  },
+  "keywords": [
+    "ethereum",
+    "glamsterdam",
+    "eip-8037",
+    "eip-8038",
+    "gas",
+    "migration",
+    "smart-contracts",
+    "solidity",
+    "linter",
+    "github-action"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/QuiXilver777/glamguard-preflight.git"
+  },
+  "homepage": "https://quixilver777.github.io/glamguard-preflight/",
+  "optionalDependencies": {
+    "@ethereumjs/vm": "^10.2.0",
+    "@ethereumjs/common": "^10.0.0",
+    "@ethereumjs/tx": "^10.0.0",
+    "@ethereumjs/util": "^10.0.0"
+  }
+}

@@ -1,0 +1,85 @@
+name: "GlamGuard preflight"
+description: "Fail CI when Solidity contracts or off-chain code use fixed gas assumptions (21,000 transfers, 2,300 stipends, gasleft() metering, fixed forwarded gas) that Ethereum's Glamsterdam upgrade (EIP-8037/8038, mainnet January 26, 2027) breaks."
+author: "QuiXilver777"
+branding:
+  icon: "alert-triangle"
+  color: "orange"
+inputs:
+  path:
+    description: "File or directory to scan (space-separated paths allowed)."
+    required: false
+    default: "."
+  fail-on:
+    description: "Minimum severity that fails the job: error, warning, note, or none."
+    required: false
+    default: "error"
+  sarif-file:
+    description: "Where to write the SARIF report (upload it with github/codeql-action/upload-sarif). Empty disables."
+    required: false
+    default: "glamguard-preflight.sarif"
+  simulate:
+    description: "Also run the built-in Osaka vs Amsterdam gas scenarios with @ethereumjs/vm."
+    required: false
+    default: "false"
+outputs:
+  errors:
+    description: "Number of error-level findings."
+    value: ${{ steps.scan.outputs.errors }}
+  warnings:
+    description: "Number of warning-level findings."
+    value: ${{ steps.scan.outputs.warnings }}
+  sarif-file:
+    description: "Path of the SARIF report, if written."
+    value: ${{ steps.scan.outputs.sarif }}
+runs:
+  using: "composite"
+  steps:
+    - name: Run glamguard-preflight
+      id: scan
+      shell: bash
+      env:
+        GG_PATH: ${{ inputs.path }}
+        GG_FAIL_ON: ${{ inputs.fail-on }}
+        GG_SARIF: ${{ inputs.sarif-file }}
+        GG_SIMULATE: ${{ inputs.simulate }}
+        GG_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -uo pipefail
+        if ! command -v node >/dev/null 2>&1; then
+          echo "::error::glamguard-preflight needs Node.js 18+ on the runner (GitHub-hosted runners include it; otherwise add actions/setup-node)."
+          exit 2
+        fi
+        args=()
+        for p in $GG_PATH; do args+=("$p"); done
+        code=0
+        node "$GG_ACTION_PATH/bin/glamguard-preflight.mjs" scan "${args[@]}" --fail-on "$GG_FAIL_ON" --no-color || code=$?
+        node "$GG_ACTION_PATH/bin/glamguard-preflight.mjs" scan "${args[@]}" --fail-on none --format json --output glamguard-preflight.json >/dev/null || true
+        if [ -n "$GG_SARIF" ]; then
+          node "$GG_ACTION_PATH/bin/glamguard-preflight.mjs" scan "${args[@]}" --fail-on none --sarif --output "$GG_SARIF" >/dev/null || true
+          echo "sarif=$GG_SARIF" >> "$GITHUB_OUTPUT"
+        fi
+        errors=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("glamguard-preflight.json","utf8")).summary.error)')
+        warnings=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("glamguard-preflight.json","utf8")).summary.warning)')
+        echo "errors=$errors" >> "$GITHUB_OUTPUT"
+        echo "warnings=$warnings" >> "$GITHUB_OUTPUT"
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          {
+            echo "### glamguard-preflight"
+            echo ""
+            echo "Errors: **$errors**, warnings: **$warnings**"
+            echo ""
+            node "$GG_ACTION_PATH/bin/glamguard-preflight.mjs" scan "${args[@]}" --fail-on none --no-color | sed 's/^/    /' || true
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
+        if [ "$errors" != "0" ]; then
+          node -e 'for (const f of JSON.parse(require("fs").readFileSync("glamguard-preflight.json","utf8")).findings) if (f.severity==="error") console.log("::error file="+f.file+",line="+f.line+",col="+f.column+"::"+f.ruleId+": "+f.message)'
+        fi
+        if [ "$GG_SIMULATE" = "true" ]; then
+          if [ ! -d "$GG_ACTION_PATH/node_modules/@ethereumjs/vm" ]; then
+            (cd "$GG_ACTION_PATH" && npm install --no-audit --no-fund --omit=dev >/dev/null 2>&1) || { echo "::error::could not install @ethereumjs/vm for simulate"; exit 2; }
+          fi
+          simcode=0
+          node "$GG_ACTION_PATH/bin/glamguard-preflight.mjs" simulate all || simcode=$?
+          if [ "$simcode" = "2" ]; then exit 2; fi
+        fi
+        exit $code
