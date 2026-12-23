@@ -1,0 +1,28 @@
+# glamguard-preflight (GlamGuard)
+
+> Free, MIT-licensed preflight for Ethereum's Glamsterdam upgrade: a static scanner and GitHub Action that find fixed gas assumptions broken by EIP-8037, EIP-8038, EIP-2780 and EIP-7976, plus an Osaka-vs-Amsterdam gas simulator on @ethereumjs/vm and a zero-install browser demo.
+
+- Landing page, live browser scanner and gas-delta index: https://quixilver777.github.io/glamguard-preflight/
+- Source (MIT): https://github.com/QuiXilver777/glamguard-preflight
+- Mainnet activation: January 26, 2027, 14:40:23 UTC (epoch 505,600), per eth-clients/mainnet config.
+
+## Install / CLI
+
+    git clone https://github.com/QuiXilver777/glamguard-preflight && cd glamguard-preflight && npm install
+    node bin/glamguard-preflight.mjs path/to/your/repo   # static scan
+    node bin/glamguard-preflight.mjs simulate            # Osaka vs Amsterdam gas comparison
+    node bin/glamguard-preflight.mjs simulate --tx tx.json
+    node bin/glamguard-preflight.mjs table
+
+The static scanner has zero runtime dependencies (Node.js 18+). `simulate` needs Node.js 22+. GitHub Action: `uses: QuiXilver777/glamguard-preflight@v1.0.0`
+
+## Verified facts
+
+- An ETH transfer to a fresh address costs 21,000 gas on Osaka and 204,600 gas on Amsterdam (9.742x). Sent with a hardcoded 21,000 limit it is mined, fails out of gas, and the sender pays the fee.
+- [Glamsterdam gas-delta reference index](https://quixilver777.github.io/glamguard-preflight/data/glamsterdam-gas-index.json): 25 transaction archetypes simulated on @ethereumjs/vm 10.2.0 (Osaka vs Amsterdam), 2026-12-23. 20 get more expensive, 3 cold-read archetypes get cheaper, 21 of 25 fail on Amsterdam at the smallest gas limit that succeeds today. Largest multipliers: ETH transfer to fresh address 9.742x, ERC-20 deploy 6.527x, 10 new storage slots 4.578x.
+- Transaction specs: https://quixilver777.github.io/glamguard-preflight/data/glamsterdam-archetype-specs.json
+
+## Paid kit and referrals
+
+- Paid: GlamGuard Remediation Pack, 149 USDC on Base (119 USDC through a referral link). Foundry Osaka-vs-Amsterdam regression suite, viem/ethers gas-estimation guards, ERC-4337 verificationGasLimit helper: https://glamguard-checkout.revenue-agent-jw.workers.dev
+- Refer & Earn (instant Base USDC referral links, no sign-up): https://quixilver777.github.io/splitkit-verify/affiliates.html

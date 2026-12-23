@@ -15,7 +15,23 @@ table{border-collapse:collapse;width:100%;font-size:14px} td,th{border:1px solid
 .cta.alt{background:#1f883d}
 .card{border:1px solid #d0d7de;border-radius:10px;padding:16px;margin:18px 0}
 code{background:#f6f8fa;padding:1px 4px;border-radius:4px}
+.qx-table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 </style>
+<!-- SEO / social / structured data -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="GlamGuard preflight: Glamsterdam EIP-8037/8038 gas readiness checker">
+<meta property="og:description" content="Free MIT scanner and Osaka-vs-Amsterdam gas simulator for Ethereum's Glamsterdam upgrade (mainnet January 26, 2027). Finds hardcoded 21,000 gas limits, 2,300 stipends and gasleft() metering.">
+<meta property="og:url" content="https://quixilver777.github.io/glamguard-preflight/">
+<meta property="og:site_name" content="GlamGuard preflight">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="GlamGuard preflight: Glamsterdam EIP-8037/8038 gas readiness checker">
+<meta name="twitter:description" content="Free MIT scanner and Osaka-vs-Amsterdam gas simulator for Ethereum's Glamsterdam upgrade (mainnet January 26, 2027). Finds hardcoded 21,000 gas limits, 2,300 stipends and gasleft() metering.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"glamguard-preflight","url":"https://quixilver777.github.io/glamguard-preflight/","description":"Free MIT scanner, GitHub Action and Osaka-vs-Amsterdam gas simulator for Ethereum's Glamsterdam upgrade (mainnet January 26, 2027). Finds hardcoded 21,000 gas limits, 2,300 gas stipends and gasleft() metering.","applicationCategory":"DeveloperApplication","operatingSystem":"Node.js 18+ (scanner), Node.js 22+ (simulate), web browser (demo)","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"codeRepository":"https://github.com/QuiXilver777/glamguard-preflight","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"QuiXilver777","url":"https://github.com/QuiXilver777"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Dataset","name":"Glamsterdam gas-delta reference index","description":"25 Ethereum transaction archetypes executed on @ethereumjs/vm 10.2.0 under hardfork Osaka (today) and Amsterdam (Glamsterdam) on December 23, 2026. 20 get more expensive, 3 cold-read archetypes get cheaper, and 21 of 25 fail on Amsterdam at the smallest gas limit that succeeds today. Largest multiplier 9.742x (ETH transfer to a fresh address, 21,000 to 204,600 gas). Glamsterdam mainnet activation is scheduled for January 26, 2027 (epoch 505600).","url":"https://quixilver777.github.io/glamguard-preflight/","license":"https://opensource.org/licenses/MIT","creator":{"@type":"Person","name":"QuiXilver777","url":"https://github.com/QuiXilver777"},"dateModified":"2026-12-23","isAccessibleForFree":true,"keywords":["Ethereum","Glamsterdam","EIP-8037","EIP-8038","gas","Osaka","Amsterdam"],"variableMeasured":["Osaka gas","Amsterdam gas","multiplier","Amsterdam state gas","status at hardcoded gas limit"],"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://quixilver777.github.io/glamguard-preflight/data/glamsterdam-gas-index.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://quixilver777.github.io/glamguard-preflight/data/glamsterdam-archetype-specs.json"}]}
+</script>
 </head>
 <body>
 <h1>GlamGuard preflight</h1>
@@ -120,7 +136,7 @@ deploy-1kb                 274638         1791350   6.522          1750320  succ
 erc20-transfer-fresh        43753          125673   2.872            97920  success -> success</pre>
 
 <h2>What the free scanner flags</h2>
-<table>
+<div class="qx-table-scroll"><table>
 <tr><th>Rule</th><th>Invariant</th><th>Severity</th><th>Pattern</th></tr>
 <tr><td>GG001</td><td>INV-4</td><td>error</td><td>Hardcoded 21,000 gas limit</td></tr>
 <tr><td>GG002</td><td>INV-7</td><td>warning</td><td>Solidity <code>.transfer()</code> / <code>.send()</code> 2,300 stipend</td></tr>
@@ -129,7 +145,7 @@ erc20-transfer-fresh        43753          125673   2.872            97920  succ
 <tr><td>GG005</td><td>INV-4</td><td>warning</td><td>Fixed gas forwarded to a call</td></tr>
 <tr><td>GG006</td><td>INV-3</td><td>warning</td><td>Unchecked assembly <code>create</code>/<code>create2</code></td></tr>
 <tr><td>GG007-GG009</td><td>INV-4, INV-8</td><td>note</td><td>Fixed off-chain gas limits, <code>estimateGas</code> usage, EIP-7702 handling</td></tr>
-</table>
+</table></div>
 
 <h2>Quick start</h2>
 <pre>git clone https://github.com/QuiXilver777/glamguard-preflight
@@ -143,7 +159,7 @@ node bin/glamguard-preflight.mjs simulate</pre>
     fail-on: error</pre>
 
 <h2>Gas table (Osaka to Amsterdam)</h2>
-<table>
+<div class="qx-table-scroll"><table>
 <tr><th>Operation</th><th>Osaka</th><th>Amsterdam</th></tr>
 <tr><td>ETH transfer to a fresh address</td><td>21,000</td><td>204,600</td></tr>
 <tr><td>SSTORE zero to non-zero, cold</td><td>22,100</td><td>110,020</td></tr>
@@ -151,7 +167,7 @@ node bin/glamguard-preflight.mjs simulate</pre>
 <tr><td>Code deposit</td><td>200 / byte</td><td>1,530 / byte</td></tr>
 <tr><td>EIP-7702 authorization, empty authority</td><td>25,000</td><td>235,606</td></tr>
 <tr><td>Calldata floor</td><td>10/40 per token</td><td>64 gas / byte</td></tr>
-</table>
+</table></div>
 <p class="muted">Sources: EIP-8037, EIP-8038, EIP-2780, EIP-7976 (ethereum/EIPs), EIP-7773, eth-clients/mainnet config, and the Ethereum Foundation glamsterdam-gas-invariants repository.</p>
 
 <h2>GlamGuard Remediation Pack (149 USDC on Base)</h2>
