@@ -6,7 +6,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { scanText, stripComments, RULES, GAS_TABLE } from "../src/rules.mjs";
 import { scanPaths, formatSarif, shouldFail } from "../src/scanner.mjs";
-import { simulateScenarios, simulateCustom, SCENARIOS } from "../src/simulate.mjs";
+let simulateScenarios, simulateCustom, SCENARIOS, simAvailable = true;
+try { ({ simulateScenarios, simulateCustom, SCENARIOS } = await import("../src/simulate.mjs")); await import("@ethereumjs/vm"); } catch { simAvailable = false; }
+const simTest = (name, fn) => test(name, { skip: simAvailable ? false : "simulator needs @ethereumjs/* 10.x (Node.js 22+)" }, fn);
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, "..");
@@ -111,14 +113,14 @@ test("gas table matches the official EIP-8037/8038 figures", () => {
   assert.equal(row("CREATE / CREATE2").amsterdam, 195600);
 });
 
-test("simulate: fresh-address ETH transfer costs 21,000 on Osaka and 204,600 on Amsterdam", async () => {
+simTest("simulate: fresh-address ETH transfer costs 21,000 on Osaka and 204,600 on Amsterdam", async () => {
   const [r] = await simulateScenarios(["eth-transfer-fresh"]);
   assert.equal(r.osaka.gasUsed, "21000");
   assert.equal(r.amsterdam.gasUsed, "204600");
   assert.equal(r.amsterdam.stateGas, "183600");
 });
 
-test("simulate: fresh-address transfer with a 21,000 gas limit succeeds on Osaka and runs out of gas on Amsterdam", async () => {
+simTest("simulate: fresh-address transfer with a 21,000 gas limit succeeds on Osaka and runs out of gas on Amsterdam", async () => {
   const [r] = await simulateScenarios(["eth-transfer-fresh-21k"]);
   assert.equal(r.osaka.status, "success");
   assert.equal(r.amsterdam.status, "failed");
@@ -126,13 +128,13 @@ test("simulate: fresh-address transfer with a 21,000 gas limit succeeds on Osaka
   assert.equal(r.breaks, true);
 });
 
-test("simulate: existing EOA transfer unchanged at 21,000", async () => {
+simTest("simulate: existing EOA transfer unchanged at 21,000", async () => {
   const [r] = await simulateScenarios(["eth-transfer-existing"]);
   assert.equal(r.osaka.gasUsed, "21000");
   assert.equal(r.amsterdam.gasUsed, "21000");
 });
 
-test("simulate: new storage slot costs 97,920 state gas on Amsterdam; ERC-20 first credit too", async () => {
+simTest("simulate: new storage slot costs 97,920 state gas on Amsterdam; ERC-20 first credit too", async () => {
   const [a] = await simulateScenarios(["sstore-new-slot"]);
   assert.equal(a.amsterdam.stateGas, "97920");
   assert.ok(BigInt(a.amsterdam.gasUsed) - BigInt(a.osaka.gasUsed) > 80000n);
@@ -140,21 +142,21 @@ test("simulate: new storage slot costs 97,920 state gas on Amsterdam; ERC-20 fir
   assert.equal(b.amsterdam.stateGas, "97920");
 });
 
-test("simulate: deployments pay 183,600 state gas plus 1,530/byte code deposit", async () => {
+simTest("simulate: deployments pay 183,600 state gas plus 1,530/byte code deposit", async () => {
   const [e] = await simulateScenarios(["deploy-empty"]);
   assert.equal(e.amsterdam.stateGas, "183600");
   const [k] = await simulateScenarios(["deploy-1kb"]);
   assert.equal(k.amsterdam.stateGas, String(183600 + 1024 * 1530));
 });
 
-test("simulate: all built-in scenarios run and custom spec with accounts works", async () => {
+simTest("simulate: all built-in scenarios run and custom spec with accounts works", async () => {
   const rows = await simulateScenarios(["all"]);
   assert.equal(rows.length, Object.keys(SCENARIOS).length);
   const c = await simulateCustom({ to: "0x" + "55".repeat(20), value: "1" });
   assert.equal(c.amsterdam.gasUsed, "204600");
 });
 
-test("CLI simulate: exit 1 when a scenario breaks, JSON output available", () => {
+simTest("CLI simulate: exit 1 when a scenario breaks, JSON output available", () => {
   const r = cli("simulate", "eth-transfer-fresh-21k");
   assert.equal(r.status, 1);
   const j = JSON.parse(cli("simulate", "eth-transfer-fresh", "--json").stdout);

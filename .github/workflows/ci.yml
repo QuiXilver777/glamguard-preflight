@@ -17,6 +17,7 @@ jobs:
       - run: npm test
       - name: Simulator runs; the 21,000-gas fresh transfer must break on Amsterdam (exit 1 expected)
         run: |
+          if [ "${{ matrix.node }}" -lt 22 ]; then echo "Node ${{ matrix.node }}: simulator needs Node 22+; static scanner tested above"; exit 0; fi
           node bin/glamguard-preflight.mjs simulate all --json --fail-on none > sim.json
           node -e 'const r=JSON.parse(require("fs").readFileSync("sim.json","utf8")); const b=r.find(x=>x.scenario==="eth-transfer-fresh-21k"); if(!b||!b.breaks||r.find(x=>x.scenario==="eth-transfer-fresh").amsterdam.gasUsed!=="204600") process.exit(1); console.log("simulator OK:", r.length, "scenarios")'
   action-on-clean-repo:

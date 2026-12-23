@@ -35,7 +35,7 @@ node bin/glamguard-preflight.mjs simulate --tx tx.json   # your own tx spec
 node bin/glamguard-preflight.mjs table                   # verified gas table
 ~~~
 
-The static scanner has **zero runtime dependencies** and needs only Node.js 18+.
+The static scanner has **zero runtime dependencies** and needs only Node.js 18+. The `simulate` command needs Node.js 22+ because `@ethereumjs/*` 10.x requires it.
 
 ### Custom transaction spec
 
